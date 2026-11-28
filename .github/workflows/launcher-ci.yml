@@ -64,3 +64,47 @@ jobs:
           name: GflessClient-Launcher
           path: Launcher/bin/*.exe
           if-no-files-found: error
+
+  blackbox-extractor:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Frida
+        run: pip install frida
+
+      - name: Install npm packages
+        working-directory: BlackboxExtractor
+        run: npm install
+
+      - name: Run npm tests
+        working-directory: BlackboxExtractor
+        run: npm test
+
+      # Not "npm run test:py": it expects a local .venv
+      - name: Run Python tests
+        working-directory: BlackboxExtractor
+        run: python -m unittest discover -s tests -p "test_*.py"
+
+      - name: Build BlackboxExtractor
+        shell: pwsh
+        run: ./BlackboxExtractor/build_exe.ps1
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlackboxExtractor
+          path: BlackboxExtractor/dist/BlackboxExtractor.exe
+          if-no-files-found: error
