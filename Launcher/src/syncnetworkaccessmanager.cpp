@@ -53,6 +53,12 @@ QNetworkReply *SyncNetworAccesskManager::sendCustomRequest(const QNetworkRequest
 
 void SyncNetworAccesskManager::handleReplyError(QNetworkReply *reply)
 {
+    const bool usesSession = reply->request().hasRawHeader("Authorization");
+    if (usesSession && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 401) {
+        qInfo() << "[NET] 401 on session request (session expired):" << reply->url().toString();
+        return;
+    }
+
     qWarning() << "[NET] Request failed:" << reply->url().toString()
                << "Error:" << reply->error() << reply->errorString();
     QString err = reply->errorString();

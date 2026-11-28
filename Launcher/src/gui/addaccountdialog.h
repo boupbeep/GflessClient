@@ -34,7 +34,7 @@ public:
 
     QString getInstallationId() const;
 
-    void prefillForEdit(const QString& email, const QString& password,
+    void prefillForEdit(const QString& email,
                         const QString& identityPath, const QString& customClientPath,
                         const QString& installationId, bool useProxy,
                         const QString& proxyIp, const QString& socksPort,

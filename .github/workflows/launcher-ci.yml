@@ -45,6 +45,19 @@ jobs:
         working-directory: Launcher
         run: nmake
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build PowCaptchaSolver
+        shell: pwsh
+        run: ./PowCaptchaSolver/build_exe.ps1   # runs the unit tests, then PyInstaller
+
+      - name: Copy PowCaptchaSolver next to launcher
+        shell: pwsh
+        run: Copy-Item PowCaptchaSolver/dist/PowCaptchaSolver.exe Launcher/bin/
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

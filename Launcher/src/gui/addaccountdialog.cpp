@@ -49,9 +49,10 @@ void AddAccountDialog::on_loginButton_clicked()
     customClientPath = ui->customGamePathLineEdit->text();
     installationId = ui->installationIdLineEdit->text();
 
-    if (email.isEmpty() || password.isEmpty())
+    // When editing, an empty password keeps the current session
+    if (email.isEmpty() || (password.isEmpty() && !editMode))
     {
-        QMessageBox::critical(this, "Error", "Email or password field is empty");
+        QMessageBox::critical(this, "Error", editMode ? "Email field is empty" : "Email or password field is empty");
         return;
     }
 
@@ -155,7 +156,7 @@ QString AddAccountDialog::getInstallationId() const
     return installationId;
 }
 
-void AddAccountDialog::prefillForEdit(const QString &prefillEmail, const QString &prefillPassword,
+void AddAccountDialog::prefillForEdit(const QString &prefillEmail,
                                        const QString &prefillIdentityPath, const QString &prefillCustomClientPath,
                                        const QString &prefillInstallationId, bool prefillUseProxy,
                                        const QString &prefillProxyIp, const QString &prefillSocksPort,
@@ -164,7 +165,8 @@ void AddAccountDialog::prefillForEdit(const QString &prefillEmail, const QString
     editMode = true;
 
     ui->emailLineEdit->setText(prefillEmail);
-    ui->passwordLineEdit->setText(prefillPassword);
+    ui->passwordLineEdit->clear();
+    ui->passwordLineEdit->setPlaceholderText("Leave empty to keep the current session");
     ui->identityPathLineEdit->setText(prefillIdentityPath);
     ui->customGamePathLineEdit->setText(prefillCustomClientPath);
     ui->installationIdLineEdit->setText(prefillInstallationId);
