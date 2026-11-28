@@ -45,28 +45,6 @@ void removeStaleCredentials(QSettings &settings, qsizetype accountCount)
         qInfo() << "[SESSION] Removed plaintext credentials from previous version";
 }
 
-// Removes the account fields this version no longer uses, such as leftovers from older builds
-void purgeObsoleteAccountKeys(QSettings &settings)
-{
-    const QStringList knownFields = {
-        "email", "identity_path", "installation_id", "custom_client", "use_proxy", "proxy_ip", "socks_port",
-        "proxy_username", "remember_session", protectedTokenKey, protectedProxyKey
-    };
-    const QString prefix = accountsArray + '/';
-    for (const QString &key : settings.allKeys()) {
-        if (!key.startsWith(prefix, Qt::CaseInsensitive))
-            continue;
-
-        const QString field = key.section('/', -1).toLower();
-        if (field == "size" || knownFields.contains(field))
-            continue;
-
-        settings.remove(key);
-        qInfo().noquote() << QString("[SETTINGS] Purged obsolete key \"%1\" (account #%2)")
-                                 .arg(field, key.section('/', 1, 1));
-    }
-}
-
 bool saveProtectedCredential(QSettings &settings, const QString &key, const QString &credential)
 {
     const QByteArray encrypted = CredentialProtection::protect(credential);
@@ -134,12 +112,6 @@ void MainWindow::loadSettings()
     defaultChannel = settings.value("default_channel", 0).toInt();
     defaultCharacter = settings.value("default_character", 0).toInt();
 
-    // Replaced by "open interval min" and "open interval max"
-    if (settings.contains("open interval")) {
-        settings.remove("open interval");
-        qInfo() << "[SETTINGS] Purged obsolete key \"open interval\"";
-    }
-
     settings.endGroup();
 
     qInfo() << "[SETTINGS] Game path:" << settingsDialog->getGameClientPath();
@@ -148,7 +120,6 @@ void MainWindow::loadSettings()
     settings.setFallbacksEnabled(false);
     settings.beginGroup("Gameforge Accounts");
     removeStaleCredentials(settings, settings.value(accountsArray + "/size", 0).toInt());
-    purgeObsoleteAccountKeys(settings);
     const int numAccs = settings.beginReadArray(accountsArray);
 
     qInfo() << "[SETTINGS] Loading" << numAccs << "accounts";
