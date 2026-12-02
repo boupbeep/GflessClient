@@ -445,3 +445,7 @@ FodyWeavers.xsd
 Launcher/build
 CertExtractor/build
 Installer/*.exe
+
+# Claude Code
+tmp/
+.claude/settings.local.json
